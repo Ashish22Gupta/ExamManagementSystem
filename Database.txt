@@ -1,0 +1,56 @@
+Create Database StudentExamDb;
+use StudentExamDb;
+
+Create Table Student(
+	StudentId int Primary Key Identity(1,1),
+	Name NVarChar(100) Not Null,
+	Email NVarChar(150) Not Null Unique,
+	DOB Date Not Null,
+	CreatedAt DateTime2 Default SYSDATETIME()
+);
+
+Create Table Questions(
+	QuestionId int Primary Key Identity(1,1),
+	QuestionText NVARCHAR(1000) Not Null,
+	OptionA NVARCHAR(200) Not Null,
+	OptionB NVARCHAR(200) Not Null,
+	OptionC NVARCHAR(200) Not Null,
+	OptionD NVARCHAR(200) Not Null,
+	CorrectOption Char(1) Not Null Check (CorrectOption IN ('A','B','C','D')),
+	Marks int Default(1)
+);
+
+Create Table ExamAttempts(
+	AttemptId int Primary Key Identity(1,1),
+	StudentId int REFERENCES Student(StudentId) Not Null,
+	Status int Not Null default 0,
+	StartedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    SubmittedAt DATETIME2 NULL,
+	ObtainedMarks int null,
+	TotalMarks int null,
+	CONSTRAINT UQ_OneAttemptPerStudent UNIQUE (StudentId)
+);
+
+Create Table StudentAnswers(
+	AnswerId int Primary Key Identity(1,1),
+	AttemptId int References ExamAttempts(AttemptId) Not Null,
+	QuestionId int References Questions(QuestionId) Not Null,
+	SelectedOption char(1) Not null Check (SelectedOption In('A','B','C','D')),
+	CONSTRAINT UQ_OneAnswerPerQuestion UNIQUE (AttemptId, QuestionId)
+);
+
+INSERT INTO Questions (QuestionText, OptionA, OptionB, OptionC, OptionD, CorrectOption) VALUES
+('What is the capital of India?', 'Mumbai', 'New Delhi', 'Kolkata', 'Chennai', 'B'),
+('Which language is used for Android development?', 'Swift', 'Kotlin', 'Ruby', 'PHP', 'B'),
+('What does HTML stand for?', 'Hyper Text Markup Language', 'High Text Machine Language', 'Hyper Transfer Markup Language', 'Home Tool Markup Language', 'A'),
+('Which of these is NOT a programming language?', 'Python', 'Java', 'Photoshop', 'C++', 'C'),
+('What is 15 + 27?', '40', '41', '42', '43', 'C');
+
+INSERT INTO Questions (QuestionText, OptionA, OptionB, OptionC, OptionD, CorrectOption) VALUES
+('Which company developed the C# programming language?', 'Google', 'Microsoft', 'Apple', 'IBM', 'B'),
+('Which data type is used to store whole numbers in C#?', 'string', 'bool', 'int', 'char', 'C'),
+('Which HTML tag is used to create a hyperlink?', '<a>', '<p>', '<link>', '<h1>', 'A'),
+('Which SQL command is used to retrieve data from a table?', 'INSERT', 'UPDATE', 'DELETE', 'SELECT', 'D'),
+('What is the full form of CSS?', 'Computer Style Sheets', 'Cascading Style Sheets', 'Creative Style System', 'Colorful Style Sheets', 'B');
+
+SELECT QuestionId, QuestionText, CorrectOption FROM Questions;

@@ -1,0 +1,45 @@
+@model ExamManagementSystem.Models.QuestionPageViewModel
+@{
+    ViewData["Title"] = "Question " + Model.Number;
+    var options = new[]{
+        ("A", Model.Question.OptionA),
+        ("B", Model.Question.OptionB),
+        ("C", Model.Question.OptionC),
+        ("D", Model.Question.OptionD)
+    };
+    int percent = Model.Number * 100 / Model.Total;
+}
+
+@if(TempData["Saved"]!=null){
+    <div class="alert alert-success">@TempData["Saved"]</div>
+}
+
+<p class="text-muted">Question @Model.Number of @Model.Total</p>
+<div class="progress mb-3" style="max-width:600px">
+    <div class="progress-bar" style="width:@percent%"></div>
+</div>
+
+<h4 style="max-width:600px">@Model.Question.QuestionText</h4>
+
+<form asp-action="SaveAnswer" method="post" style="max-width:600px">
+    <input type="hidden" name="id" value="@Model.Number"/>
+
+    @foreach(var (letter, text) in options){
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="selectedOption"
+                   id="opt@(letter)" value="@letter" checked="@(Model.SelectedOption == letter)"/>
+            <label class="form-check-label" for="opt@(letter)">@text</label>
+        </div>
+    }
+
+    <div class="mt-4">
+        @if(Model.Number > 1){
+            <button type="submit" name="direction" value="prev" class="btn btn-secondary">Previous</button>
+        }
+        @if(Model.Number < Model.Total){
+            <button type="submit" name="direction" value="next" class="btn btn-primary">Save &amp; Next</button>
+        }else{
+            <button type="submit" name="direction" value="save" class="btn btn-primary">Save</button>
+        }
+    </div>
+</form>

@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Welcome";
+}
+<h2>Welcome, @ViewData["Name"]!</h2>
+<h2>ID: @ViewData["ID"]</h2>
+<p>You are registered. The exam will start here in the next step.</p>
+<form asp-action="Logout" method="post">
+    <button type="submit" class="btn btn-outline-secondary">Logout</button>
+</form>

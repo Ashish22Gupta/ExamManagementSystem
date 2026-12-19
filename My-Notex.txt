@@ -1,0 +1,10 @@
+Session Work Flow
+Broser(Cookies[SessionID]) -> Server[Data] (get the Sesstion and search for the Data)
+Broser(Data) <- Server[Data] (Result is forwarding to Browser)
+
+using session user Id never travels in the URL or the page, where someone could change it. The browser only holds a random token that means nothing to anyone else.
+
+Session ByDeafult Expires in 20 Minutes And After 20 Minutes the Data will be Empty
+Now user Need to Login in Again
+
+Session main purpose is not security but its main purpose is to find out 'this attempt is from actual user?'
