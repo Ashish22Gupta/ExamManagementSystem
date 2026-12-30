@@ -1,0 +1,20 @@
+@model ExamManagementSystem.Models.SubmitConfirmViewModel
+@{
+    ViewData["Title"] = "Submit Exam";
+}
+
+<h2>Submit your exam?</h2>
+
+<p>You have answered <b>@Model.Answered</b> of <b>@Model.Total</b> questions.</p>
+
+@if(Model.Unanswered > 0){
+    <div class="alert alert-warning">
+        @Model.Unanswered question(s) are still unanswered. They will count as not correct.
+    </div>
+}
+<p class="text-danger">After submitting you cannot change your answers.</p>
+
+<form asp-action="Submit" method="post">
+    <button type="submit" class="btn btn-success">Yes, submit</button>
+    <a asp-action="Start" class="btn btn-secondary">Back to exam</a>
+</form>

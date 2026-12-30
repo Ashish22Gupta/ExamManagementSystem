@@ -93,4 +93,65 @@ public class ExamRepository{
         }
         return Convert.ToInt32(result);
     }
+
+    public int GetAnsweredCount(int attemptId){
+        const string sql = "Select Count(1) from StudentAnswers where AttemptId=@AttemptId";
+        using var conn = new SqlConnection(_connectionString);
+        using var cmd = new SqlCommand(sql, conn);
+        cmd.Parameters.Add("@AttemptId", SqlDbType.Int).Value = attemptId;
+        conn.Open();
+        return (int)cmd.ExecuteScalar();
+    }
+
+    public bool SubmitAttempt(int attemptId){
+        const string sql = @"
+            Update ExamAttempts
+            Set Status = 1,
+                SubmittedAt = SYSDATETIME(),
+                TotalMarks = (Select Sum(Marks) From Questions),
+                ObtainedMarks = (Select Coalesce(Sum(q.Marks), 0)
+                                 From StudentAnswers a
+                                 Join Questions q On q.QuestionId = a.QuestionId
+                                 Where a.AttemptId = @AttemptId
+                                   And a.SelectedOption = q.CorrectOption)
+            Where AttemptId = @AttemptId And Status = 0";
+        using var conn = new SqlConnection(_connectionString);
+        using var cmd = new SqlCommand(sql, conn);
+        cmd.Parameters.Add("@AttemptId", SqlDbType.Int).Value = attemptId;
+        conn.Open();
+        return cmd.ExecuteNonQuery() > 0;
+    }
+
+    public ResultViewModel? GetResult(int attemptId){
+        const string sql = @"
+            Select t.TotalQuestions, t.Answered, t.Correct,
+                   e.ObtainedMarks, e.TotalMarks, e.SubmittedAt
+            From ExamAttempts e
+            Cross Join (
+                Select Count(*) As TotalQuestions,
+                       Count(a.AnswerId) As Answered,
+                       Coalesce(Sum(Case When a.SelectedOption = q.CorrectOption
+                                         Then 1 Else 0 End), 0) As Correct
+                From Questions q
+                Left Join StudentAnswers a
+                       On a.QuestionId = q.QuestionId And a.AttemptId = @AttemptId
+            ) t
+            Where e.AttemptId = @AttemptId And e.Status = 1";
+        using var conn = new SqlConnection(_connectionString);
+        using var cmd = new SqlCommand(sql, conn);
+        cmd.Parameters.Add("@AttemptId", SqlDbType.Int).Value = attemptId;
+        conn.Open();
+        using var reader = cmd.ExecuteReader();
+        if(!reader.Read()){
+            return null;
+        }
+        return new ResultViewModel{
+            TotalQuestions = reader.GetInt32(reader.GetOrdinal("TotalQuestions")),
+            Answered = reader.GetInt32(reader.GetOrdinal("Answered")),
+            Correct = reader.GetInt32(reader.GetOrdinal("Correct")),
+            ObtainedMarks = reader.GetInt32(reader.GetOrdinal("ObtainedMarks")),
+            TotalMarks = reader.GetInt32(reader.GetOrdinal("TotalMarks")),
+            SubmittedAt = reader.GetDateTime(reader.GetOrdinal("SubmittedAt"))
+        };
+    }
 }

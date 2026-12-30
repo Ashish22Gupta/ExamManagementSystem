@@ -23,6 +23,14 @@ build_property._RazorSourceGeneratorDebug =
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
 
+[C:/Users/Abc/Videos/ExamManagementSystem/Views/Exam/ConfirmSubmit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXhhbVxDb25maXJtU3VibWl0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Abc/Videos/ExamManagementSystem/Views/Exam/Result.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXhhbVxSZXN1bHQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Abc/Videos/ExamManagementSystem/Views/Exam/Show.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXhhbVxTaG93LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 

@@ -33,7 +33,7 @@ public class StudentController:Controller{
         HttpContext.Session.SetInt32("StudentId",newId);
         HttpContext.Session.SetString("StudentName",student.Name);
         TempData["Success"] = "Student Register Successfully";
-        return RedirectToAction(nameof(Welcome));
+        return RedirectToAction(nameof(Login));
     }
 
     [HttpGet]

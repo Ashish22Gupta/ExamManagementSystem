@@ -133,3 +133,4 @@ C:\Users\Abc\Videos\ExamManagementSystem\obj\Debug\net10.0\refint\ExamManagement
 C:\Users\Abc\Videos\ExamManagementSystem\obj\Debug\net10.0\ExamManagementSystem.pdb
 C:\Users\Abc\Videos\ExamManagementSystem\obj\Debug\net10.0\ExamManagementSystem.genruntimeconfig.cache
 C:\Users\Abc\Videos\ExamManagementSystem\obj\Debug\net10.0\ref\ExamManagementSystem.dll
+C:\Users\Abc\Videos\ExamManagementSystem\obj\Debug\net10.0\ExamManagementSystem.sourcelink.json

@@ -32,9 +32,6 @@ public class ExamController:Controller{
             _exam.StartAttempt(studentId.Value);
             return RedirectToAction(nameof(Show), new{id = 1});
         }
-        if(attempt.IsSubmitted){
-            return RedirectToAction(nameof(Finished));
-        }
 
         int goTo = _exam.GetFirstUnansweredNumber(attempt.AttemptId) ?? total;
         return RedirectToAction(nameof(Show), new{id = goTo});
@@ -101,6 +98,10 @@ public class ExamController:Controller{
             _exam.SaveAnswer(attempt.AttemptId, q.QuestionId, selectedOption[0]);
         }
 
+        if(direction == "finish"){
+            return RedirectToAction(nameof(ConfirmSubmit));
+        }
+
         int target = direction == "prev" ? id - 1
                    : direction == "next" ? id + 1
                    : id;
@@ -115,5 +116,58 @@ public class ExamController:Controller{
     [HttpGet]
     public IActionResult Finished(){
         return Content("You have already submitted the exam. The result page comes in the next step.");
+    }
+
+    [HttpGet]
+    public IActionResult ConfirmSubmit(){
+        int? studentId = CurrentStudentId();
+        if(studentId == null){
+            return RedirectToAction("Login", "Student");
+        }
+        var attempt = _exam.GetAttempt(studentId.Value);
+        if(attempt == null || attempt.IsSubmitted){
+            return RedirectToAction(nameof(Start));
+        }
+
+        var model = new SubmitConfirmViewModel{
+            Total = _questions.Count(),
+            Answered = _exam.GetAnsweredCount(attempt.AttemptId)
+        };
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Submit(){
+        int? studentId = CurrentStudentId();
+        if(studentId == null){
+            return RedirectToAction("Login", "Student");
+        }
+        var attempt = _exam.GetAttempt(studentId.Value);
+        if(attempt == null){
+            return RedirectToAction(nameof(Start));
+        }
+
+        _exam.SubmitAttempt(attempt.AttemptId);
+        return RedirectToAction(nameof(Result));
+    }
+
+    [HttpGet]
+    public IActionResult Result(){
+        int? studentId = CurrentStudentId();
+        if(studentId == null){
+            return RedirectToAction("Login", "Student");
+        }
+        var attempt = _exam.GetAttempt(studentId.Value);
+        if(attempt == null || !attempt.IsSubmitted){
+            return RedirectToAction(nameof(Start));
+        }
+
+        var result = _exam.GetResult(attempt.AttemptId);
+        if(result == null){
+            return NotFound();
+        }
+        result.StudentName = HttpContext.Session.GetString("StudentName") ?? "";
+        return View(result);
     }
 }
